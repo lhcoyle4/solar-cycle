@@ -5,6 +5,37 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); newest
 entries first. Scores are never inflated — real numbers, failed rounds,
 and what's still missing are reported as-is.
 
+## [0.0.2] - 2026-12-03
+
+### Changed — engine migration (Three.js → Babylon.js)
+- **Why Babylon.js:** bare Three.js is a rendering library, not a game engine (no scene serialization, physics, animation or asset pipeline). Godot/Unity/Unreal would need a multi-hundred-MB binary (plus export templates) re-downloaded every run in this fresh-session loop, and Unity/Unreal editors cannot run headlessly here. Babylon.js is a maintained open-source game engine (scene graph, Havok/Ammo physics, animation, asset containers, node materials, PBR) shipped as npm packages, so it costs nothing beyond `npm install` and keeps Vite, the headless-Chrome verify tool and the multi-agent loop unchanged.
+- `src/core/renderer.js` now creates a Babylon `Engine`/`Scene`/`UniversalCamera` (right-handed, +Y up, ACES tone mapping) behind the **same** `createRenderContext()` / `readDrawCalls()` API. `renderer` is a thin adapter (`render(scene, camera)`, `engine`, `info.render.calls` via `SceneInstrumentation`). `createCore()` and the ECS are untouched.
+- `src/environment/`: Preetham sky via `SkyMaterial` (`@babylonjs/materials`), sun `DirectionalLight` + PCF `ShadowGenerator`, hemispheric fill, exp² fog, `PBRMaterial` ground with the same seeded procedural albedo (now a `RawTexture`). Pure math moved to `sun.js`. Added a dim night fallback (night-blue clear colour, cool hemi fill).
+- Dependencies: removed `three`; added `@babylonjs/core`, `@babylonjs/materials`, `@babylonjs/loaders`, `@babylonjs/gui` (all 9.38.x).
+- `tools/verify` needed no change.
+
+### Added — IDE
+- `.vscode/` extensions (ESLint, Prettier, `slevesque.shader`, Vitest explorer — no Babylon-specific marketplace extension was assumed), tasks (dev, test, build, lint, verify, release dry-run), launch (Chrome against `localhost:5173` with source maps, showcase variant, Vitest debug), settings (format on save, ESLint fix on save).
+- `eslint.config.js` (flat), `.prettierrc.json`, `npm run lint` / `npm run format`; README "Developing" section.
+- `scripts/release.sh` accepts `--dry-run` anywhere in the argument list (+2 tests; suite 18/18).
+- Tests: 35 passing, including new NullEngine tests that build the environment into a headless Babylon scene.
+
+### Scores (critic round on Babylon, `docs/critique/v0.0.2.md`)
+| module | score | round | passed |
+|---|---|---|---|
+| core | unscored (infrastructure) | 1 | n/a |
+| environment | 3.0 / 10 | 1 | no |
+
+Console errors 0, draw calls 2 (1 at night), fps ~6–12 in headless software WebGL (advisory only).
+
+### Assumptions
+- B2 counted as this run's one bounded iteration; no new module wave was started.
+- Worked directly on `main` per the routine's instructions.
+
+### Still missing
+- Environment fails hard: night is near-black, wrong time-of-day curve (dawn == dusk, no golden hour), sky/ground exposure imbalance with no IBL, hard horizon at the plane edge, no clouds, placeholder ground, contract gaps (dispose leak, ignores `environment:timeOfDay`, no module README, RNG bypasses `core.rng`), and an unused shadow pass.
+- Every other module in ARCHITECTURE.md (terrain onward) is still unbuilt. The production bundle is a single ~large chunk from root `@babylonjs/core` imports, and the build takes ~75 s; it should move to deep imports later.
+
 ## [0.0.1] - 2026-09-13
 
 ### Added

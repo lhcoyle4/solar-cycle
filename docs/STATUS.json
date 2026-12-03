@@ -1,36 +1,52 @@
 {
-  "version": "0.0.1",
-  "engine_migration": "in_progress",
+  "version": "0.0.2",
+  "engine_migration": "done",
   "current_run": {
     "started_at": "2026-12-03T13:37:40Z",
-    "finished_at": null
+    "finished_at": "2026-12-03T13:50:00Z"
   },
   "modules": [
     {
       "name": "core",
       "score": null,
-      "round": 0,
+      "round": 1,
       "passed": false,
       "open_issues": [
-        "No critic gauntlet has run \u2014 core is infrastructure (ECS, event bus, RNG, renderer bootstrap, module isolation) and is not itself visually scored, but its API surface should be reviewed once more modules exist."
+        "Unscored (infrastructure). Renderer adapter is clean and reports draw calls correctly after the Babylon.js swap.",
+        "No scene-level IBL/environment texture or exposure hook \u2014 PBR surfaces render dark.",
+        "SceneInstrumentation created per scene in the renderer adapter is never disposed.",
+        "Time of day lives in two places (core.timeOfDay vs core.world.clock) with no documented read API."
       ]
     },
     {
       "name": "environment",
-      "score": null,
-      "round": 0,
+      "score": 3.0,
+      "round": 1,
       "passed": false,
       "open_issues": [
-        "No critic gauntlet has run yet \u2014 manual verification only (see docs/critique/v0.0.1.md).",
-        "Sky turbidity/rayleigh/mie values are rough guesses, not tuned against reference lighting.",
-        "No horizon detail, atmospheric haze layer, clouds, or starfield.",
-        "Ground material is a deterministic-noise placeholder, not a real PBR material set (that's materials/terrain's job)."
+        "Night is a near-black void: no moon, stars, or sky gradient; ground ~RGB 0,0,0.",
+        "Time-of-day model wrong: linear elevation ramp (sunrise ~03:15, sun 25deg up at 18:00), fixed 175deg azimuth so dawn == dusk; no golden hour.",
+        "Sky/ground exposure imbalance (ground ~10% vs sky ~70%), blown-out white sun glow, no IBL.",
+        "Hard horizon / visible world edge of the 200 m plane; fog does not blend ground into sky.",
+        "Empty sky: no clouds/weather; sun disc cropped at top of frame.",
+        "Ground is tiled placeholder noise (felt-like), no macro variation or normals.",
+        "Contract: ignores environment:timeOfDay event; main.js calls private _state.setTimeOfDay.",
+        "Contract: dispose() leaks meshes/materials/texture/lights/shadow generator.",
+        "Contract: src/environment/README.md (events + API) missing.",
+        "Contract: ground texture uses a hard-coded LCG seed instead of core.rng(...).",
+        "Dead 2048^2 shadow pass: no shadow casters registered.",
+        "Showcase writes window.__SOLAR_DEBUG__ directly; camera crops sun at 06:00/18:00."
       ]
     }
   ],
   "blind_judging": [],
-  "next_target": "terrain",
+  "next_target": "environment (round 2: time-of-day model, night sky, horizon/fog blend, IBL/exposure, contract fixes)",
   "history": [
+    {
+      "version": "0.0.2",
+      "date": "2026-12-03",
+      "summary": "Engine & IDE migration: Three.js -> Babylon.js (core renderer + environment), VS Code project integration, ESLint/Prettier. Environment critic round 1 on Babylon: 3.0/10, FAIL, 0 console errors, 2 draw calls."
+    },
     {
       "version": "0.0.1",
       "date": "2026-09-13",
