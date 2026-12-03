@@ -9,6 +9,7 @@
 import { createCore } from './core/index.js';
 import { createRenderContext, readDrawCalls } from './core/renderer.js';
 import environment from './environment/index.js';
+import pkg from '../package.json';
 
 const MODULES = { environment };
 
@@ -53,7 +54,7 @@ function runComposedBoot() {
 
   core.events.on('module:error', ({ id, error }) => {
     hudEl.textContent = `module "${id}" failed — see console`;
-    // eslint-disable-next-line no-console
+     
     console.error(`[main] module:error`, id, error);
   });
 
@@ -78,7 +79,7 @@ function runComposedBoot() {
       fps = Math.round(frames / fpsAcc);
       frames = 0;
       fpsAcc = 0;
-      hudEl.textContent = `Solar Cycle v0.0.1 | tod=${timeOfDay} | fps~${fps} | draws=${window.__SOLAR_DEBUG__.drawCalls} | modules=${core.listModules().join(',')}`;
+      hudEl.textContent = `Solar Cycle v${pkg.version} (Babylon.js) | tod=${timeOfDay} | fps~${fps} | draws=${window.__SOLAR_DEBUG__.drawCalls} | modules=${core.listModules().join(',')}`;
     }
 
     requestAnimationFrame(frame);

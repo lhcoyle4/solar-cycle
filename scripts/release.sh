@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scripts/release.sh <patch|minor> <changelog-entry-file> [--dry-run]
+# scripts/release.sh [--dry-run] <patch|minor> <changelog-entry-file>
 #
 # Bumps VERSION (and package.json, when present), prepends the given
 # changelog entry file's content into CHANGELOG.md, commits, tags
@@ -14,19 +14,22 @@
 set -euo pipefail
 
 usage() {
-  echo "usage: $(basename "$0") <patch|minor> <changelog-entry-file> [--dry-run]" >&2
+  echo "usage: $(basename "$0") [--dry-run] <patch|minor> <changelog-entry-file>" >&2
   exit 1
 }
 
-BUMP_KIND="${1:-}"
-ENTRY_FILE="${2:-}"
 DRY_RUN=false
-
+POSITIONAL=()
+# --dry-run may appear anywhere (e.g. `release.sh --dry-run patch entry.md`).
 for arg in "$@"; do
   if [[ "$arg" == "--dry-run" ]]; then
     DRY_RUN=true
+  else
+    POSITIONAL+=("$arg")
   fi
 done
+BUMP_KIND="${POSITIONAL[0]:-}"
+ENTRY_FILE="${POSITIONAL[1]:-}"
 
 if [[ "$BUMP_KIND" != "patch" && "$BUMP_KIND" != "minor" ]]; then
   usage

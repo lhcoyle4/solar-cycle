@@ -76,6 +76,14 @@ if [[ "$AFTER_LOG" == "$BEFORE_LOG" ]]; then assert "dry-run creates no commit" 
 if [[ "$AFTER_TAGS" == "$BEFORE_TAGS" ]]; then assert "dry-run creates no tag" 0; else assert "dry-run creates no tag" 1; fi
 if grep -q "1.2.4" /tmp/dry-run.out; then assert "dry-run reports the version it would bump to" 0; else assert "dry-run reports the version it would bump to" 1; fi
 
+# --- Test 1b: leading --dry-run (the VS Code task form) also leaves no trace
+set +e
+bash "$RELEASE_SH" --dry-run patch entry.md > /tmp/dry-run2.out 2>&1
+RC=$?
+set -e
+if [[ $RC -eq 0 ]]; then assert "leading --dry-run is accepted" 0; else assert "leading --dry-run is accepted" 1; fi
+if [[ "$(cat VERSION)" == "$BEFORE_VERSION" && "$(git tag)" == "$BEFORE_TAGS" ]]; then assert "leading --dry-run leaves no trace" 0; else assert "leading --dry-run leaves no trace" 1; fi
+
 rm -f entry.md
 
 # --- Test 2: dirty-tree refusal -----------------------------------------

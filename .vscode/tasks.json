@@ -1,0 +1,27 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "dev server",
+      "type": "npm",
+      "script": "dev",
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "vite",
+        "pattern": { "regexp": "^x^" },
+        "background": { "activeBegin": "VITE", "activeEnd": "Local:" }
+      },
+      "group": "build"
+    },
+    { "label": "test", "type": "npm", "script": "test", "group": { "kind": "test", "isDefault": true } },
+    { "label": "build", "type": "npm", "script": "build", "group": { "kind": "build", "isDefault": true } },
+    { "label": "lint", "type": "npm", "script": "lint", "problemMatcher": ["$eslint-stylish"] },
+    { "label": "verify (screenshot)", "type": "npm", "script": "verify" },
+    {
+      "label": "release dry-run (patch)",
+      "type": "shell",
+      "command": "bash scripts/release.sh --dry-run patch CHANGELOG.entry.md",
+      "problemMatcher": []
+    }
+  ]
+}

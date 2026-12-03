@@ -1,6 +1,13 @@
 # Architecture
 
-Solar Cycle is a browser-based, WebGL/WebGPU-class 3D action RPG. This
+Solar Cycle is a browser-based, WebGL/WebGPU-class 3D action RPG built on
+the **Babylon.js** game engine (`@babylonjs/core`, `@babylonjs/materials`,
+`@babylonjs/loaders`, `@babylonjs/gui` — plain npm packages, no editor binary).
+`core/renderer.js` owns the Babylon `Engine`/`Scene`/camera and exposes them
+through the same API as before (`createRenderContext()` returning
+`{ renderer, scene, camera, clock, resize, dispose }`, where `renderer` is a
+thin adapter with `render(scene, camera)`, `engine` and `info.render.calls`).
+Modules add Babylon nodes to `core.scene`. This
 document is the contract every module builder and the integrator work
 against. It is written before feature code exists and updated only by the
 integrator, on behalf of a builder's core-change request.
@@ -91,8 +98,9 @@ export default {
 
 ## Units & convention
 
-- Metres, +Y up, right-handed coordinate system (matches Three.js/glTF
-  default).
+- Metres, +Y up, right-handed coordinate system (matches glTF; Babylon
+  scenes are created with `scene.useRightHandedSystem = true` by
+  `core/renderer.js#configureScene`).
 - Time: in-game seconds as a float on `core.world.clock`; real-time delta
   passed to `update(world, dt)` in seconds.
 - Rotations: radians internally; quaternions for storage, Euler only at

@@ -12,6 +12,6 @@ only. The `core` boot scene's sky and ground materials are procedural
 
 | Asset | Source URL | License | Used in |
 |-------|-----------|---------|---------|
-| Sky shader (Preetham analytic sky model) | https://github.com/mrdoob/three.js — `examples/jsm/objects/Sky.js` | MIT (three.js) — code, not a media asset | `src/environment/index.js` |
-| Ground noise texture | procedural (generated at runtime in `src/environment/index.js`, deterministic value noise, no external source) | n/a — procedural | `src/environment/index.js` |
+| Sky shader (Preetham analytic sky model, `SkyMaterial`) | https://github.com/BabylonJS/Babylon.js — `@babylonjs/materials` (npm) | Apache-2.0 (Babylon.js) — engine code, not a media asset | `src/environment/index.js` |
+| Ground noise texture | procedural (generated at runtime by `groundTextureData()` in `src/environment/sun.js`, seeded LCG noise, no external source) | n/a — procedural | `src/environment/index.js` |
 | `favicon.svg` | procedural (hand-authored inline SVG, no external source) | n/a — procedural | `index.html` |

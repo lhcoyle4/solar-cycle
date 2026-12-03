@@ -67,14 +67,28 @@ owner.
 
 ## Running it locally
 
-Once the project scaffold exists (`package.json` present):
+Solar Cycle runs on the [Babylon.js](https://www.babylonjs.com/) game engine,
+installed as ordinary npm packages — no engine binary to download.
 
 ```bash
 npm install
 npm run dev      # start the dev server
 npm test         # run the full test suite
 npm run verify   # headless-Chrome screenshot + console/fps/draw-call check
+npm run lint     # ESLint (flat config in eslint.config.js)
 ```
+
+Useful URLs on the dev server: `/?tod=18` (time of day in hours),
+`/?scene=environment&tod=7` (a module's isolated showcase).
+
+## Developing
+
+Open the folder in VS Code — recommended extensions and run/debug tasks are
+already configured (`.vscode/`): ESLint + Prettier (format and auto-fix on
+save), a GLSL/shader syntax extension, the Vitest explorer, tasks for
+`dev`, `test`, `build`, `lint`, `verify` and a release dry-run, and a
+"Launch Chrome against dev server" debug configuration so breakpoints work
+in the original `.js` source.
 
 If `npm run dev` or `package.json` don't exist yet, the loop hasn't
 finished bootstrapping — check `VERSION` and `CHANGELOG.md` for the current

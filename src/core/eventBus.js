@@ -26,7 +26,7 @@ export class EventBus {
       try {
         handler(payload);
       } catch (error) {
-        // eslint-disable-next-line no-console
+         
         console.error(`[eventBus] handler for "${type}" threw`, error);
       }
     }

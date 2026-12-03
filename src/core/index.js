@@ -23,7 +23,7 @@ export function createCore(worldSeed = 'solar-cycle-dev') {
       fn();
     } catch (error) {
       disabledModules.add(moduleId);
-      // eslint-disable-next-line no-console
+       
       console.error(`[core] module "${moduleId}" failed, disabling it`, error);
       events.emit('module:error', { id: moduleId, error: String(error?.stack || error) });
     }
