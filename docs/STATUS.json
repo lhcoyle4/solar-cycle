@@ -1,47 +1,53 @@
 {
-  "version": "0.0.2",
+  "version": "0.0.3",
   "engine_migration": "done",
   "current_run": {
     "started_at": "2026-12-03T14:26:27Z",
-    "finished_at": null
+    "finished_at": "2026-12-03T14:46:00Z"
   },
   "modules": [
     {
       "name": "core",
       "score": null,
-      "round": 1,
+      "round": 2,
       "passed": false,
       "open_issues": [
-        "Unscored (infrastructure). Renderer adapter is clean and reports draw calls correctly after the Babylon.js swap.",
-        "No scene-level IBL/environment texture or exposure hook \u2014 PBR surfaces render dark.",
-        "SceneInstrumentation created per scene in the renderer adapter is never disposed.",
-        "Time of day lives in two places (core.timeOfDay vs core.world.clock) with no documented read API."
+        "Unscored (infrastructure). Time-of-day API, instrumentation disposal, ?camera= presets and showcase getDrawCalls hook now work.",
+        "No shared bloom/post-process hook in scene setup.",
+        "No engine-level exposure hook or diffuse IBL for all modules (environment sets exposure itself).",
+        "iso camera preset should tilt closer to D2R framing; add a higher iso preset for gameplay-height fog checks.",
+        "Production bundle is one large chunk (root @babylonjs/core imports); build ~90 s."
       ]
     },
     {
       "name": "environment",
-      "score": 3.0,
-      "round": 1,
+      "score": 5.0,
+      "round": 2,
       "passed": false,
       "open_issues": [
-        "Night is a near-black void: no moon, stars, or sky gradient; ground ~RGB 0,0,0.",
-        "Time-of-day model wrong: linear elevation ramp (sunrise ~03:15, sun 25deg up at 18:00), fixed 175deg azimuth so dawn == dusk; no golden hour.",
-        "Sky/ground exposure imbalance (ground ~10% vs sky ~70%), blown-out white sun glow, no IBL.",
-        "Hard horizon / visible world edge of the 200 m plane; fog does not blend ground into sky.",
-        "Empty sky: no clouds/weather; sun disc cropped at top of frame.",
-        "Ground is tiled placeholder noise (felt-like), no macro variation or normals.",
-        "Contract: ignores environment:timeOfDay event; main.js calls private _state.setTimeOfDay.",
-        "Contract: dispose() leaks meshes/materials/texture/lights/shadow generator.",
-        "Contract: src/environment/README.md (events + API) missing.",
-        "Contract: ground texture uses a hard-coded LCG seed instead of core.rng(...).",
-        "Dead 2048^2 shadow pass: no shadow casters registered.",
-        "Showcase writes window.__SOLAR_DEBUG__ directly; camera crops sun at 06:00/18:00."
+        "Iso camera doesn't read time of day: 09:00 == 12:00, golden hour dull brown; sun key must dominate fill at low sun.",
+        "Dusk exposure hole: ground at 19:00 darker than 23:00; dawn/dusk ground ~8-10%. Needs a readable floor at every hour.",
+        "Night ground neutral grey, no cool blue moonlight key.",
+        "Fog tuned for eye height: from iso/wide (16-30 m) a flat beige wall fills ~40% of frame; depth dies at ~60 m.",
+        "Horizontal moire bands in mid-distance ground; 14 m texture tile repeat visible.",
+        "Ground reads as stitched patio: uniform ink-black cracks, dashed secondary seams, repeated pockmarks.",
+        "Sky has no dying-earth identity (ordinary Earth-blue noon).",
+        "Sun disc darker than its halo (sticker look); no bloom.",
+        "Static atmosphere: update() is a no-op (no cloud drift, wind, dust).",
+        "Showcase staging: monoliths balance on a point / float; rocks untextured grey; presets clip rocks and block sun.",
+        "Twilight too short: 19:00 already full night, no blue hour.",
+        "README omits the fallback seeded core buildScene creates without rng."
       ]
     }
   ],
   "blind_judging": [],
-  "next_target": "environment (round 2: time-of-day model, night sky, horizon/fog blend, IBL/exposure, contract fixes)",
+  "next_target": "environment (round 3: low-sun key vs fill + iso-camera time-of-day read, dusk exposure floor, moonlight tint, height-aware fog, ground anti-tiling/moire + less patio-like cracks, dying-earth sky palette, sun bloom, cloud drift, blue hour)",
   "history": [
+    {
+      "version": "0.0.3",
+      "date": "2026-12-03",
+      "summary": "Environment gauntlet round 2: real solar/lunar model, night sky with moon+stars, sky-dome shader with clouds, fog-matched horizon, sky IBL probe, cracked-earth PBR ground, showcase props, contract fixes; core integrator time-of-day API, instrumentation disposal, camera presets. Critic 5.0/10 FAIL, 0 console errors, 2-4 draw calls."
+    },
     {
       "version": "0.0.2",
       "date": "2026-12-03",

@@ -5,6 +5,53 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); newest
 entries first. Scores are never inflated — real numbers, failed rounds,
 and what's still missing are reported as-is.
 
+## [0.0.3] - 2026-12-03
+
+Environment gauntlet round 2 on Babylon.js, plus core integrator fixes. Critic: **environment 5.0/10, FAIL** (up from 3.0; pass is 8.5). Report: `docs/critique/v0.0.3.md`.
+
+### Changed — environment (builder, `src/environment/` only)
+- Real solar position (35°N, equinox): sunrise 06:00 east, 55° south at noon, sunset 18:00 west, so dawn and dusk now differ. Light colour and intensity follow a continuous palette keyed on sun elevation (`palette.js`), with no pop at elevation 0.
+- Night: cool moon light with a visible disc, a seeded starfield, a navy sky with horizon glow, and exposure that opens up at night (ground 5–9% sRGB instead of 0%).
+- One-draw-call sky-dome shader (`skyShader.js`) with a seeded cloud deck tinted by time of day. Fog colour matches the sky's horizon colour. The ground is 3 km across, so there is no visible world edge.
+- A 64² sky reflection probe feeds `scene.environmentTexture`; `environmentIntensity` follows time of day.
+- Ground (`groundTexture.js`): seeded cracked-earth albedo, normal and roughness maps from `core.rng('environment:ground')`.
+- Showcase: 18 seeded shadow-casting rocks and monoliths merged into one mesh (`props.js`). The shadow generator is created only when something casts. The showcase returns `getDrawCalls()` and no longer writes `window.__SOLAR_DEBUG__`.
+- Contract: subscribes to `environment:timeOfDay`, emits `environment:changed`, `dispose()` releases everything and restores scene state; new `src/environment/README.md`.
+
+### Changed — core (integrator)
+- `core.setTimeOfDay()` wraps hours to [0, 24) and is the single writer of time of day; added `core.getTimeOfDay()`. `main.js` no longer calls `envModule._state`.
+- The renderer adapter disposes its `SceneInstrumentation` together with its scene or adapter (it used to leak).
+- `CAMERA_PRESETS` and `applyCameraPreset()` (`default | iso | wide | ground`), the `?camera=` query param, and the verify tool's `--camera=` flag. `main.js` polls a showcase's `getDrawCalls()`.
+- Tests: 64 passing (was 35).
+
+### Scores
+| module | score | round | passed |
+|---|---|---|---|
+| core | unscored (infrastructure) | 2 | n/a |
+| environment | 5.0 / 10 | 2 | no |
+
+Console errors: 0 across 17 critic shots. Draw calls: 2 (boot), 3–4 (showcase). fps: about 4–6, measured in headless software WebGL (advisory only).
+
+### Assumptions
+- One bounded iteration per run: one builder round and one critic round on environment. Round 3 is left to the next run even though budget remained.
+- The critic judged only what environment owns (no terrain/props/characters exist yet) against D2R, and noted that the whole frame is still far from D2R.
+
+### Still missing
+- Environment issues for round 3, ranked by the critic:
+  1. From the iso gameplay camera, time of day barely reads, and golden hour looks dull brown.
+  2. The ground at 19:00 is darker than at midnight.
+  3. Night has no cool moonlight tint.
+  4. The fog is tuned for eye height, so from iso/wide heights it looks like a beige wall.
+  5. The mid-distance ground shows moiré, and the texture tiling visibly repeats.
+  6. The cracks look like patio paving.
+  7. The sky looks like ordinary Earth.
+  8. The sun disc is darker than its glow, and there is no bloom.
+  9. The atmosphere is static.
+  10. The monoliths float.
+  11. There is no blue hour.
+- Core: no bloom/post-process hook, and no shared diffuse IBL.
+- Every module after environment (terrain onward) is still unbuilt. The bundle is one large chunk.
+
 ## [0.0.2] - 2026-12-03
 
 ### Changed — engine migration (Three.js → Babylon.js)

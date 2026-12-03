@@ -1,6 +1,6 @@
 {
   "name": "solar-cycle",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "private": true,
   "type": "module",
   "description": "A Diablo II: Resurrected-class action RPG roguelike, built by an autonomous multi-agent loop.",
