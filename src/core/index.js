@@ -46,9 +46,22 @@ export function createCore(worldSeed = 'solar-cycle-dev') {
       this.renderer = renderContext.renderer;
     },
 
+    /**
+     * Set the world time of day (hours, wrapped to [0, 24)). This is the
+     * single source of truth for time of day (core.world.clock is elapsed
+     * in-game seconds, not time of day). Emits `environment:timeOfDay` {hours}.
+     * Modules must react to that event rather than poking each other.
+     */
     setTimeOfDay(hours) {
-      this.timeOfDay = hours;
-      events.emit('environment:timeOfDay', { hours });
+      const h = ((Number(hours) % 24) + 24) % 24;
+      if (!Number.isFinite(h)) throw new Error(`setTimeOfDay: invalid hours ${hours}`);
+      this.timeOfDay = h;
+      events.emit('environment:timeOfDay', { hours: h });
+    },
+
+    /** Read the world time of day in hours [0, 24). */
+    getTimeOfDay() {
+      return this.timeOfDay;
     },
 
     registerModule(module) {

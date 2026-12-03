@@ -41,6 +41,7 @@ export function createClock(now = () => performance.now()) {
  */
 export function createRendererAdapter(engine) {
   const instrumentations = new WeakMap();
+  const tracked = new Set(); // scenes with a live instrumentation (for dispose)
   const adapter = {
     engine,
     domElement: engine.getRenderingCanvas?.() ?? null,
@@ -52,6 +53,13 @@ export function createRendererAdapter(engine) {
         inst = new SceneInstrumentation(scene);
         inst.captureFrameTime = false;
         instrumentations.set(scene, inst);
+        tracked.add(scene);
+        // Release the instrumentation with its scene so it never outlives it.
+        scene.onDisposeObservable.addOnce(() => {
+          inst.dispose();
+          instrumentations.delete(scene);
+          tracked.delete(scene);
+        });
       }
       if (camera && scene.activeCamera !== camera) scene.activeCamera = camera;
       scene.render();
@@ -60,7 +68,16 @@ export function createRendererAdapter(engine) {
     setSize(w, h) {
       engine.setSize(w, h);
     },
+    /** Number of live SceneInstrumentation objects (for leak tests). */
+    get instrumentationCount() {
+      return tracked.size;
+    },
     dispose() {
+      for (const scene of [...tracked]) {
+        instrumentations.get(scene)?.dispose();
+        instrumentations.delete(scene);
+      }
+      tracked.clear();
       engine.dispose();
     },
   };
@@ -87,6 +104,27 @@ export function createDefaultCamera(scene) {
   camera.setTarget(new Vector3(0, 1.8, -60));
   scene.activeCamera = camera;
   return camera;
+}
+
+/**
+ * Named camera presets used by the verification tool (`?camera=<name>`).
+ * Positions in metres, +Y up. `iso` is the Diablo-style gameplay view
+ * (~45 deg pitch, ~20 m from the focus point).
+ */
+export const CAMERA_PRESETS = Object.freeze({
+  default: { position: [0, 3.5, 14], target: [0, 1.8, -60] },
+  iso: { position: [14, 16, 14], target: [0, 0, 0] },
+  wide: { position: [0, 30, 60], target: [0, 0, -40] },
+  ground: { position: [0, 1.7, 6], target: [0, 6, -80] },
+});
+
+/** Apply a named preset to a camera with setTarget(); returns false for unknown names. */
+export function applyCameraPreset(camera, name) {
+  const preset = CAMERA_PRESETS[name];
+  if (!preset || !camera) return false;
+  camera.position = new Vector3(...preset.position);
+  camera.setTarget(new Vector3(...preset.target));
+  return true;
 }
 
 /**

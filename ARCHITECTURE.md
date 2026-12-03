@@ -62,8 +62,12 @@ the events it emits/consumes, and its `showcase()` entry point (see
   `core.events.on(type, handler)`). Cross-module communication happens
   only through events or the ECS, never direct imports of another
   module's internals.
+- **Time of day**: `core.setTimeOfDay(hours)` (wrapped to [0, 24)) is the
+  single writer; it emits `environment:timeOfDay` `{hours}`. Read with
+  `core.getTimeOfDay()`. Modules react to the event; they never call each
+  other's internals to change the time.
 - **World state**: `core.world` holds the current zone id, entity table,
-  clock (in-game seconds), and the active seeded RNG stream(s). Modules
+  clock (elapsed in-game seconds — not time of day), and the active seeded RNG stream(s). Modules
   read it; only `core` and `world/` mutate zone/clock state directly.
 - **RNG**: all randomness goes through `core.rng(streamName)`, a seeded
   PRNG (mulberry32 or xoshiro128**) keyed by stream name so e.g. loot rolls
@@ -153,7 +157,9 @@ critic score for that module).
 `tools/verify/screenshot.mjs` (Playwright + the preinstalled headless
 Chromium) loads the app at a given URL, waits for `window.__SOLAR_READY__
 === true`, optionally sets a camera preset and time-of-day via query
-params (`?scene=<module>&camera=<preset>&tod=<0..24>`), then:
+params (`?scene=<module>&camera=<preset>&tod=<0..24>`; CLI flags
+`--scene= --camera= --tod=`; presets `default | iso | wide | ground` live in
+`CAMERA_PRESETS` in `src/core/renderer.js`), then:
 
 - Takes a PNG screenshot.
 - Writes a JSON log: console errors/warnings captured during load, the

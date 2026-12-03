@@ -7,7 +7,7 @@
 // environment, until more modules exist).
 
 import { createCore } from './core/index.js';
-import { createRenderContext, readDrawCalls } from './core/renderer.js';
+import { createRenderContext, readDrawCalls, applyCameraPreset } from './core/renderer.js';
 import environment from './environment/index.js';
 import pkg from '../package.json';
 
@@ -16,6 +16,7 @@ const MODULES = { environment };
 const params = new URLSearchParams(window.location.search);
 const sceneParam = params.get('scene');
 const timeOfDay = params.has('tod') ? Number(params.get('tod')) : 12;
+const cameraPreset = params.get('camera'); // see CAMERA_PRESETS in core/renderer.js
 
 const appEl = document.getElementById('app');
 const hudEl = document.getElementById('hud');
@@ -36,8 +37,17 @@ function runShowcase(moduleId) {
     window.__SOLAR_READY__ = true; // let the verification tool still capture the error state
     return;
   }
-  const instance = module.showcase(appEl, { timeOfDay });
+  const instance = module.showcase(appEl, { timeOfDay, cameraPreset });
   hudEl.textContent = `showcase: ${moduleId} | tod=${timeOfDay}`;
+  // Showcases report draw calls through getDrawCalls() instead of writing
+  // window.__SOLAR_DEBUG__ themselves (module contract).
+  if (instance && typeof instance.getDrawCalls === 'function') {
+    const poll = () => {
+      window.__SOLAR_DEBUG__.drawCalls = instance.getDrawCalls();
+      requestAnimationFrame(poll);
+    };
+    requestAnimationFrame(poll);
+  }
   window.__SOLAR_READY__ = true;
   return instance;
 }
@@ -46,15 +56,14 @@ function runComposedBoot() {
   const core = createCore('solar-cycle-dev-seed');
   const renderCtx = createRenderContext(appEl);
   core.attachRenderer(renderCtx);
+  if (cameraPreset) applyCameraPreset(renderCtx.camera, cameraPreset);
 
   core.registerModule(environment);
+  // Modules react to the `environment:timeOfDay` event emitted here.
   core.setTimeOfDay(timeOfDay);
-  const envModule = core.getModule('environment');
-  envModule?._state?.setTimeOfDay(timeOfDay);
 
   core.events.on('module:error', ({ id, error }) => {
     hudEl.textContent = `module "${id}" failed — see console`;
-     
     console.error(`[main] module:error`, id, error);
   });
 

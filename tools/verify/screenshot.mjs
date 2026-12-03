@@ -9,7 +9,7 @@
 // Usage:
 //   node tools/verify/screenshot.mjs [--url=http://localhost:4173] \
 //     [--scene=environment] [--tod=12] [--out=docs/critique/manual] \
-//     [--name=manual] [--timeout=15000]
+//     [--name=manual] [--timeout=15000] [--cam=default|iso|wide|ground]
 //
 // No agent may claim a visual result without having run this and looked
 // at the PNG it writes.
@@ -38,6 +38,7 @@ const timeoutMs = Number(args.timeout || 15000);
 const qs = new URLSearchParams();
 if (scene) qs.set('scene', scene);
 qs.set('tod', tod);
+if (args.cam || args.camera) qs.set('camera', args.cam || args.camera); // camera preset: default | iso | wide | ground
 const targetUrl = `${url}/?${qs.toString()}`;
 
 const executablePath =
